@@ -79,6 +79,10 @@ func TestWriterSplitNewlines(t *testing.T) {
 
 	const logNum = 10
 
+	line := strings.Repeat("x", bufio.MaxScanTokenSize/2-1) + "\n"
+	_, err := writer.Write([]byte(line + line))
+	require.NoError(t, err)
+
 	for range logNum {
 		_, err := writer.Write([]byte("bar\nfoo\n"))
 		require.NoError(t, err, "writer.Write failed")
@@ -89,7 +93,7 @@ func TestWriterSplitNewlines(t *testing.T) {
 	time.Sleep(500 * time.Millisecond)
 
 	lines := strings.Split(strings.TrimRight(buf.String(), "\n"), "\n")
-	assert.Len(t, lines, logNum*2, "logger printed incorrect number of lines")
+	assert.Len(t, lines, logNum*2+2, "logger printed incorrect number of lines")
 }
 
 func TestWriterSplitsMax64KB(t *testing.T) {

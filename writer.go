@@ -70,11 +70,12 @@ func (entry *Entry) writerScanner(reader *io.PipeReader, printFunc func(args ...
 	// Define a split function to split the input into chunks of up to 64KB
 	chunkSize := bufio.MaxScanTokenSize // 64KB
 	splitFunc := func(data []byte, atEOF bool) (int, []byte, error) {
-		if len(data) >= chunkSize {
+		advance, token, err := bufio.ScanLines(data, atEOF)
+		if advance == 0 && len(data) >= chunkSize {
 			return chunkSize, data[:chunkSize], nil
 		}
 
-		return bufio.ScanLines(data, atEOF)
+		return advance, token, err
 	}
 
 	// Use the custom split function to split the input
